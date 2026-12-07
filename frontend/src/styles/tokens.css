@@ -1,0 +1,28 @@
+:root {
+  --color-ink: #202820;
+  --color-muted: #5d685f;
+  --color-surface: #ffffff;
+  --color-page: #fafbf8;
+  --color-header: #181b19;
+  --color-sidebar-top: #fff9e9;
+  --color-sidebar-bottom: #f2e6be;
+  --color-table-head: #f5e9bc;
+  --color-link: #184d92;
+  --color-accent: #35533f;
+  --color-success: #166534;
+  --color-error: #ac2923;
+  --color-border: #d9ded5;
+  --color-table-border: #242a23;
+  --color-focus: #205fbd;
+  --font-body: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-editorial: Georgia, 'Times New Roman', serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --radius: 4px;
+  --sidebar-width: 232px;
+}

@@ -1,0 +1,61 @@
+import { expect, test } from '@playwright/test'
+import { apiLogin, browserLogin, futureDeadline, makeClass, student } from './academic-fixture.js'
+
+test('Admin manages KST, tasks and grades through Laravel', async ({ page, request }) => {
+  const admin = await apiLogin(request, 'admin')
+  const member = await apiLogin(request, student)
+  for (const path of ['/admin/kst?nim=' + student, '/admin/tugas', '/admin/nilai?id_kelas=1']) {
+    expect((await member('GET', path)).status()).toBe(403)
+  }
+  const label = 'Kelas Uji Admin'
+  const kelas = await makeClass(admin, label)
+  await browserLogin(page, 'admin')
+  await page.getByRole('link', { name: 'Kartu Studi (KST)', exact: true }).click()
+  await page.getByLabel('Mahasiswa', { exact: true }).selectOption(student)
+  await page.getByLabel(/Kelas tersedia/).selectOption(String(kelas.id))
+  await page.getByRole('button', { name: 'Tambah ke KST' }).click()
+  const row = page.getByRole('row').filter({ hasText: label })
+  await expect(row).toBeVisible()
+  expect((await admin('POST', '/admin/kst', { nim: student, id_kelas: kelas.id })).status()).toBe(422)
+  await row.getByRole('button', { name: 'Hapus dari KST' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Hapus', exact: true }).click()
+  await expect(page.getByText(/Kelas berhasil dihapus dari KST/)).toBeVisible()
+  await page.getByLabel(/Kelas tersedia/).selectOption(String(kelas.id))
+  await page.getByRole('button', { name: 'Tambah ke KST' }).click()
+  await expect(row).toBeVisible()
+
+  await page.getByRole('link', { name: 'Tugas Perkuliahan', exact: true }).click()
+  await page.getByLabel('Filter kelas').selectOption(String(kelas.id))
+  await page.getByRole('button', { name: 'Tambah tugas' }).click()
+  await page.getByLabel(/Judul/).fill('Tugas Uji Admin')
+  await page.getByLabel(/Deskripsi/).fill('Instruksi uji')
+  await page.getByLabel(/Batas pengumpulan/).fill(futureDeadline())
+  await page.getByRole('button', { name: 'Simpan', exact: true }).click()
+  const task = page.getByRole('row').filter({ hasText: 'Tugas Uji Admin' })
+  await expect(task).toBeVisible()
+  await task.getByRole('button', { name: 'Ubah', exact: true }).click()
+  await page.getByLabel(/Judul/).fill('Tugas Uji Diperbarui')
+  await page.getByRole('button', { name: 'Simpan', exact: true }).click()
+  const updated = page.getByRole('row').filter({ hasText: 'Tugas Uji Diperbarui' })
+  await updated.getByRole('button', { name: 'Peserta' }).click()
+  await page.getByLabel(/Peserta untuk dicatat/).selectOption({ index: 1 })
+  await page.getByLabel('Jawaban peserta').fill('Jawaban uji dari Admin')
+  await page.getByRole('button', { name: 'Catat pengumpulan' }).click()
+  await expect(page.getByText('Jawaban uji dari Admin', { exact: true }).first()).toBeVisible()
+  await updated.getByRole('button', { name: 'Hapus', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Hapus', exact: true }).click()
+  await expect(page.getByText('Tugas berhasil dihapus', { exact: true })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Penilaian', exact: true }).click()
+  await page.getByLabel('Kelas penilaian').selectOption(String(kelas.id))
+  const gradeRow = page.getByRole('row').filter({ hasText: student })
+  await gradeRow.getByRole('button', { name: 'Ubah nilai' }).click()
+  await page.getByLabel(/Nilai huruf/).selectOption('AB')
+  await page.getByRole('button', { name: 'Simpan nilai' }).click()
+  await expect(gradeRow.getByRole('cell', { name: 'AB', exact: true })).toBeVisible()
+  const grades = (await (await admin('GET', '/admin/nilai?id_kelas=' + kelas.id)).json()).data
+  expect(grades[0]).toMatchObject({ nilai_huruf: 'AB', bobot: 3.5, angka_kualitas: 3.5 })
+  expect((await admin('PUT', '/admin/nilai/' + grades[0].id_detail, { nilai_huruf: 'X' })).status()).toBe(422)
+  expect((await admin('DELETE', '/admin/kst/' + grades[0].id_detail)).status()).toBe(422)
+})
+
