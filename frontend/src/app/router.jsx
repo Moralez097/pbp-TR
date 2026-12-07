@@ -11,6 +11,7 @@ import { GuestOnly, RequireSession, RolePage } from '../auth/RouteAccess.jsx'
 
 import StudentPage from '../pages/student/StudentPage.jsx'
 import AcademicPage from '../pages/admin/AcademicPage.jsx'
+import AdminBills from '../pages/admin/AdminBills.jsx'
 import MasterPage from '../pages/admin/MasterPage.jsx'
 import { masterModules } from '../pages/admin/modules.js'
 import { config } from './config.js'
@@ -34,6 +35,8 @@ const roleModules = Object.entries(portals).flatMap(([role, portal]) =>
       <RolePage role={role}>
         {role === 'admin' && !config.useMock && masterModules[module.path] ? (
           <MasterPage key={module.path} module={module} spec={masterModules[module.path]} />
+        ) : role === 'admin' && !config.useMock && module.path === '/admin/tagihan' ? (
+          <AdminBills />
         ) : (
           role === 'admin' && !config.useMock && academicModules[module.path]
             ? <AcademicPage key={module.path} module={module} kind={academicModules[module.path]} />

@@ -50,6 +50,8 @@ export const masterModules = [
   },
 ]
 export const academicModules = [
+  { path: '/admin/tagihan', title: 'Tagihan Mahasiswa',
+    description: 'Daftar dan pembentukan tagihan per periode kuliah.', group: 'Proses akademik' },
   {
     path: '/admin/kartu-studi',
     title: 'Kartu Studi (KST)',
